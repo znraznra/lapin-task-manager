@@ -1,0 +1,51 @@
+[package]
+name = "lapin-task-manager"
+description = "Lapin Task Manager: processes, performance, startup apps and details"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+rust-version = "1.93"
+repository = "https://github.com/znraznra/lapin-task-manager"
+
+[[bin]]
+# The name Lapin UX starts it by (Ctrl+Shift+Esc, Control Panel).
+name = "lapin-ux-taskmgr"
+path = "src/main.rs"
+
+# Shared with Lapin UX. Both pins must name the same lapin-ux commit, and
+# libcosmic must stay on the revision that commit uses (packaging/arch checks both).
+[dependencies]
+lapin-ux-core = { git = "https://github.com/znraznra/lapin-ux", rev = "f4415b6319da2367b451fcf5d9c3576bec7c921c" }
+lapin-ux-ui = { git = "https://github.com/znraznra/lapin-ux", rev = "f4415b6319da2367b451fcf5d9c3576bec7c921c" }
+libcosmic = { git = "https://github.com/pop-os/libcosmic", rev = "430f3d48a97d8779f9c1985473912e594ccca1ae", default-features = false, features = [
+    "a11y",
+    "autosize",
+    "dbus-config",
+    "desktop",
+    "desktop-systemd-scope",
+    "multi-window",
+    "single-instance",
+    "tokio",
+    "wayland",
+    "wgpu",
+    "winit",
+] }
+tokio = { version = "1.47", features = ["rt", "rt-multi-thread", "macros", "sync", "time", "process", "signal", "net", "io-util"] }
+zbus = { version = "5.13", default-features = false, features = ["tokio"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["std", "fmt", "env-filter", "tracing-log"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+# File and line numbers in crash reports (backtraces name the code).
+debug = "line-tables-only"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+
+# A standalone repository: keep Cargo from looking for a parent workspace.
+[workspace]
